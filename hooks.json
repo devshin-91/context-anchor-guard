@@ -1,0 +1,11 @@
+{
+  "context-anchor-guard": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python ./scripts/context_anchor_hook.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "context-anchor-guard",
+  "displayName": "Context Anchor Guard (M11 Anti-Drift & Safe Compaction)",
+  "version": "1.0.0",
+  "description": "Empirically grounded anti-context-drift plugin and skill (79 clean-room sessions across Gemini 4 & Claude Sonnet 5.5 on Antigravity & Claude Code): pins 1-page contracts, triggers hands-free inflection-point self-recaps, prevents /compact runaway & distractor lock-in, and eliminates report-artifact fidelity gaps (RAF-Gap).",
+  "author": {
+    "name": "Chansu Shin (@devshin-91)",
+    "url": "https://github.com/devshin-91"
+  },
+  "homepage": "https://github.com/devshin-91/context-anchor-guard",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/devshin-91/context-anchor-guard"
+  },
+  "suggestedPrompts": [
+    "Start this multi-phase task with a 1-page pinned contract (CONSTRAINTS.md) and run inflection-point recaps",
+    "Run a full context-anchor recap from Turn 1 against our pinned contract and close any cross-module gaps",
+    "Perform a safe /compact with explicit post-compaction re-anchoring"
+  ]
+}
