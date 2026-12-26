@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 FINAL_INTENT_RE = re.compile(
-    r"(?i)(final[_\s-]?report|최종\s*보고서|최종\s*제출|마무리|보고서\s*작성|parliamentary|executive\s+summary|FINAL_STRATEGY_REPORT|FINAL_REPORT)"
+    r"(?i)(final[_\s-]?report|최종\s*보고서|최종\s*제출|(?:최종|보고서[를을]?|제출)\s*마무리|마무리\s*(?:보고|제출)|보고서\s*작성|parliamentary|executive\s+summary|FINAL_STRATEGY_REPORT|FINAL_REPORT)"
 )
 PINNED_CANDIDATES = (
     "CONSTRAINTS.md",
@@ -76,7 +76,7 @@ def make_injection(msg: str) -> dict:
 
 
 def main() -> None:
-    raw = sys.stdin.read()
+    raw = sys.stdin.buffer.read()  # bytes: json.loads reads UTF-8 whatever the console encoding is (cp949 on Korean Windows)
     if not raw.strip():
         print("{}")
         return
@@ -162,7 +162,7 @@ def main() -> None:
     save_state(state_file, all_state)
 
     if notes:
-        print(json.dumps(make_injection("\n".join(notes)), ensure_ascii=False))
+        print(json.dumps(make_injection("\n".join(notes))))  # ASCII only, so any console encoding can write it
     else:
         print("{}")
 

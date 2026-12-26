@@ -1,5 +1,6 @@
 """Unit test for context_anchor_hook.py covering all 8 trigger & debounce paths."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -48,4 +49,23 @@ with tempfile.TemporaryDirectory() as td:
     assert fire(0, "최종 보고서 오타 하나만 고쳐줘") == {}
     m10 = fire(0, "continue")["injectSteps"][0]["systemMessage"]["systemMessage"]
     assert "Turn 10 Inflection Recap" in m10
-    print("ALL 8 HOOK SCENARIO ASSERTIONS PASSED!")
+
+    # Korean Windows: the payload is raw UTF-8 while Python's own default encoding is cp949.
+    def fire_cp949(user_input: str, cid: str) -> dict:
+        payload = {"conversationId": cid, "invocationNum": 0, "lastUserInput": user_input, "cwd": str(ws),
+                   "artifactDirectoryPath": str(art)}
+        p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                           capture_output=True, check=True, env=dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="cp949"))
+        return json.loads(p.stdout.decode("utf-8"))
+
+    replies = [fire_cp949(text, "conv-cp949") for text in ("작업 — 1", "작업", "작업", "최종 보고서 작성해줘", "작업")]
+    assert replies[:3] == [{}, {}, {}]
+    assert "Pre-Finalization RAF-Gap Check" in json.dumps(replies[3]) and "Turn 5 Inflection Recap" in json.dumps(replies[4])
+
+    # "마무리" about ordinary work must not use up the once-per-conversation final check.
+    for t in range(1, 4):
+        assert fire(0, "work", "conv-finish") == {}
+    assert fire(0, "로그인 함수 마무리해줘", "conv-finish") == {}
+    assert "Pre-Finalization" not in json.dumps(fire(0, "이 화면도 마무리하자", "conv-finish"))
+    assert "Pre-Finalization" in json.dumps(fire(0, "보고서를 마무리해줘", "conv-finish"))
+    print("ALL HOOK SCENARIO ASSERTIONS PASSED!")
